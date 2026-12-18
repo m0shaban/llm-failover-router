@@ -1,55 +1,63 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=77.0.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "llm-failover-router"
-version = "0.1.0"
-description = "Resilient Multi-Provider LLM Fallback Router (DeepSeek, OpenAI, Ollama Local) for High Availability"
+version = "0.2.0"
+description = "Resilient Multi-Provider LLM Failover Router with Circuit Breaker & Retries (OpenAI, DeepSeek, Ollama, Anthropic, Gemini)"
 readme = "README.md"
-requires-python = ">=3.8"
-license = { text = "MIT" }
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
-    { name = "Mohamed Shaban (محمد شعبان العتماني)", email = "msalatmani@gmail.com" }
-]
-maintainers = [
-    { name = "Nesronix Community", email = "dev@nesronix.org" }
+    { name = "Mohamed Shaban", email = "msalatmani@gmail.com" },
 ]
 keywords = [
-    "ai", "python", "nesronix", "robovai", "enterprise", "machine-learning",
-    "llm failover router"
+    "llm",
+    "failover",
+    "router",
+    "circuit-breaker",
+    "openai",
+    "deepseek",
+    "ollama",
+    "anthropic",
+    "gemini",
+    "python",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Intended Audience :: Information Technology",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.8",
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
-    "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
     "Operating System :: OS Independent",
-    "Typing :: Typed"
+    "Typing :: Typed",
 ]
 dependencies = [
-    "requests>=2.28.0", "pydantic>=2.0.0"
+    "requests>=2.28.0",
 ]
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=7.0.0", "ruff>=0.1.0", "mypy>=1.0.0"
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+    "mypy>=1.10.0",
+    "types-requests>=2.28.0",
+    "build>=1.2.0",
 ]
 
 [project.urls]
-"Homepage" = "https://nesronix.org"
-"Documentation" = "https://github.com/Nesronix/llm-failover-router#readme"
-"Source" = "https://github.com/Nesronix/llm-failover-router"
-"Tracker" = "https://github.com/Nesronix/llm-failover-router/issues"
+Homepage = "https://github.com/m0shaban/llm-failover-router"
+Documentation = "https://github.com/m0shaban/llm-failover-router#readme"
+Repository = "https://github.com/m0shaban/llm-failover-router"
+Issues = "https://github.com/m0shaban/llm-failover-router/issues"
 "Author Portfolio" = "https://msalatmani.org"
 
 [tool.setuptools.packages.find]
@@ -59,18 +67,20 @@ where = ["src"]
 "*" = ["py.typed"]
 
 [tool.pytest.ini_options]
-minversion = "7.0"
+minversion = "8.0"
 addopts = "-ra -q"
-testpaths = [
-    "tests",
-]
+testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py38"
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
 
 [tool.mypy]
-python_version = "3.8"
+python_version = "3.10"
 warn_return_any = true
 warn_unused_configs = true
-disallow_untyped_defs = false
+disallow_untyped_defs = true

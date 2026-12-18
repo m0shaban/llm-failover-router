@@ -1,117 +1,121 @@
-# LLM Failover Router (`llm-failover-router`)
+# `llm-failover-router`
 
 <div align="center">
 
+[![CI](https://github.com/m0shaban/llm-failover-router/actions/workflows/ci.yml/badge.svg)](https://github.com/m0shaban/llm-failover-router/actions/workflows/ci.yml)
 [![PyPI version](https://img.shields.io/pypi/v/llm-failover-router.svg?style=flat-square&color=blue)](https://pypi.org/project/llm-failover-router/)
 [![Python Versions](https://img.shields.io/pypi/pyversions/llm-failover-router.svg?style=flat-square)](https://pypi.org/project/llm-failover-router/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](https://opensource.org/licenses/MIT)
-[![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg?style=flat-square)](https://github.com/astral-sh/ruff)
-[![Type Checked: mypy](https://img.shields.io/badge/type%20checked-mypy-blue.svg?style=flat-square)](https://mypy-lang.org/)
-[![Nesronix Ecosystem](https://img.shields.io/badge/Nesronix-Ecosystem-blueviolet.svg?style=flat-square)](https://nesronix.org)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json&style=flat-square)](https://github.com/astral-sh/ruff)
+[![Typed](https://img.shields.io/badge/typing-mypy%20strict-blue.svg?style=flat-square)](https://mypy-lang.org/)
 
-**Resilient Multi-Provider LLM Fallback Router (DeepSeek, OpenAI, Ollama Local) for High Availability**
+**Resilient Multi-Provider LLM Failover Router with Built-In Circuit Breaker & Smart HTTP Retries.**
 
-[Nesronix Community](https://nesronix.org) • [PyPI Package](https://pypi.org/project/llm-failover-router/) • [Author Portfolio](https://msalatmani.org)
+Single-dependency (`requests`-only) router supporting OpenAI, DeepSeek, Ollama (local/air-gapped), Anthropic, Gemini, and OpenAI-compatible servers (`vLLM`, `Groq`, `OpenRouter`, `LM Studio`).
 
 </div>
 
 ---
 
-## ⚡ Overview & Value Proposition
+## Key Capabilities
 
-`llm-failover-router` is a production-ready, enterprise-grade Python library developed as part of the **Nesronix & RoboVAI** open-source AI infrastructure ecosystem.
-
-Built with strict performance benchmarks, comprehensive type safety (`py.typed`), and zero unnecessary runtime dependencies, `llm-failover-router` enables developers to build scalable, resilient AI and backend applications with minimal boilerplate.
-
-```
-┌────────────────────────────────────────────────────────┐
-│               Application Layer (FastAPI / Streamlit / CLI) │
-└───────────────────────────┬────────────────────────────┘
-                            │
-              ▼───────────────────────────▼
-              │      LLM Failover Router      │
-              │  (Async-Ready • Type-Safe • Modular Core)│
-              ▲───────────────────────────▲
-                            │
-┌───────────────────────────┴────────────────────────────┐
-│      Production Infrastructure (Cloud / Docker / Edge)  │
-└────────────────────────────────────────────────────────┘
-```
+- **Automatic Failover Chain:** Define ordered cloud + local providers (`DeepSeek -> OpenAI -> Ollama Local`). If a primary API times out or returns `503`/`429`, traffic fails over seamlessly.
+- **Per-Provider Circuit Breaker:** Opens after `failure_threshold` consecutive outages and bypasses the dead endpoint during `cooldown_seconds`, then automatically probes `half_open` to recover.
+- **Smart HTTP Retry Policy:** Retries transient errors (`429`, `5xx`, timeouts) with exponential backoff while **failing over immediately** (zero wasted retries) on permanent client/auth errors (`400`, `401`, `403`, `404`).
+- **Multi-Provider Adapters:** Unified `generate()` and `chat(messages=...)` interface across `openai`, `deepseek`, `ollama` (`/api/chat` & `/api/generate`), `anthropic`, `gemini` (via `x-goog-api-key` header — never in URL query strings), and `openai_compatible`.
+- **Actionable Telemetry:** Every `RouterResponse` includes `provider_used`, `model_used`, `latency_ms`, `usage`, `attempts`, and `router.get_health()`.
 
 ---
 
-## 🚀 Key Features
-
-- **High-Availability LLM Routing**: Never suffer outages due to single-provider downtime or rate limits (429/503).
-- **Dynamic Tiered Fallback**: Automatically tries Provider 1 -> Provider 2 -> Local Ollama.
-- **Unified Response Interface**: Standardized `RouterResponse` regardless of upstream provider schema.
-- **Latency & Timeout Guards**: Configurable per-provider timeouts to prevent stalled requests.
-- **Auditing & Telemetry**: Full error capturing and fallback audit logs.
-
----
-
-## 📦 Installation
-
-Install the package directly from **PyPI**:
+## Installation
 
 ```bash
-# Using pip
 pip install llm-failover-router
 
-# Using uv (High speed package manager)
+# Or with uv
 uv add llm-failover-router
-
-# Using poetry
-poetry add llm-failover-router
 ```
 
 ---
 
-## 💡 Quickstart
+## Quickstart
 
 ```python
+import os
 from llm_failover_router import LLMRouter, ProviderConfig
 
-# Configure provider fallback priority list
-providers = [
-    ProviderConfig(name="deepseek", api_key="sk-...", model="deepseek-chat"),
-    ProviderConfig(name="openai", api_key="sk-...", model="gpt-4o-mini"),
-    ProviderConfig(name="ollama", endpoint="http://localhost:11434/api/generate", model="llama3")
-]
+router = LLMRouter(
+    providers=[
+        ProviderConfig(
+            name="deepseek",
+            api_key=os.environ.get("DEEPSEEK_API_KEY", ""),
+            model="deepseek-chat",
+        ),
+        ProviderConfig(
+            name="openai",
+            api_key=os.environ.get("OPENAI_API_KEY", ""),
+            model="gpt-4o-mini",
+        ),
+        ProviderConfig(
+            name="ollama-local",
+            provider_type="ollama",
+            endpoint="http://localhost:11434",
+            model="qwen2.5:7b",
+        ),
+    ],
+    timeout_seconds=10.0,
+    max_retries=1,
+    failure_threshold=3,
+    cooldown_seconds=30.0,
+)
 
-router = LLMRouter(providers=providers, timeout_seconds=8.0)
-# response = router.generate("What is the capital of Egypt?")
-# print(f"Used: {response.provider_used} | Output: {response.content}")
+resp = router.generate(
+    "Summarize the payment terms in bullet points.",
+    system_prompt="You are a concise procurement analyst.",
+    temperature=0.2,
+    max_tokens=256,
+)
+print(f"[{resp.provider_used}/{resp.model_used}] ({resp.latency_ms} ms): {resp.content}")
+print("Health:", router.get_health())
+```
+
+### Run the Offline Failover Demo (No API Keys Needed)
+
+```bash
+python examples/quickstart_router.py
 ```
 
 ---
 
-## 🛠️ Enterprise Architecture & Verification
+## Reproducible Outage Benchmark
 
-All packages in the Nesronix ecosystem adhere to strict software quality assurance guidelines:
+Measured locally on Python 3.12.10, Windows 11 across 60 requests during a simulated 25 ms primary provider outage with a 1 ms healthy fallback (`python benchmarks/run_benchmark.py`):
 
-- **100% Type-Checked:** Complete PEP 561 compliance with `py.typed` embedded.
-- **Automated CI/CD:** Cross-platform multi-Python matrix testing (Python 3.8 through 3.13) via GitHub Actions.
-- **Modern Packaging:** Full PEP 517 / PEP 621 compliance (`pyproject.toml`).
+| Strategy | Total Time (60 reqs) | Avg Latency/Req | Wasted Calls to Dead Primary | Skipped via Circuit Breaker |
+|---|---:|---:|---:|---:|
+| Sequential Failover (no CB) | 1,933.2 ms | 32.22 ms | 60 | 0 |
+| `LLMRouter` (Circuit Breaker = 3) | **174.6 ms** | **2.91 ms** | **3** | **57** |
 
----
-
-## 🤝 Contributing
-
-Contributions are welcome! Please read our [CONTRIBUTING.md](CONTRIBUTING.md) guide and submit pull requests to the main repository.
-
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Run the Test Suite (`pytest`)
-4. Commit your Changes (`git commit -m 'feat: Add some AmazingFeature'`)
-5. Push to the Branch (`git push origin feature/AmazingFeature`)
-6. Open a Pull Request
+Measured end-to-end speedup during primary outage: **11.1x faster** (real-world savings scale linearly with your actual upstream timeout, e.g. 5–15 seconds per wasted call).
 
 ---
 
-## 📄 License & Authors
+## Development & Verification
 
-Distributed under the **MIT License**. See [LICENSE](LICENSE) for more information.
+```bash
+git clone https://github.com/m0shaban/llm-failover-router.git
+cd llm-failover-router
+pip install -e ".[dev]"
 
-- **Author & Architect:** [Mohamed Shaban (محمد شعبان العتماني)](https://github.com/m0shaban) — *Applied AI Engineer* ([msalatmani.org](https://msalatmani.org))
-- **Community:** [Nesronix Community](https://nesronix.org) • [GitHub @Nesronix](https://github.com/Nesronix)
+pytest -v
+ruff check src tests examples benchmarks
+mypy src
+```
+
+---
+
+## License & Author
+
+Distributed under the **MIT License**. See [LICENSE](LICENSE).
+
+- **Author:** [Mohamed Shaban](https://github.com/m0shaban) — Applied AI & Solutions Engineer ([msalatmani.org](https://msalatmani.org))

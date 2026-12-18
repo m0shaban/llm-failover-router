@@ -1,10 +1,28 @@
-"""
-llm-failover-router: Resilient Multi-Provider LLM Fallback Router.
-Author: Mohamed Shaban (msalatmani@gmail.com)
-"""
+"""llm-failover-router: Resilient Multi-Provider LLM Failover Router with Circuit Breaker."""
 
-from .router import LLMRouter, ProviderConfig, RouterResponse
+from .circuit_breaker import CircuitBreaker, CircuitState
+from .models import (
+    AllProvidersFailedError,
+    ProviderAttempt,
+    ProviderCallError,
+    ProviderConfig,
+    ProviderType,
+    RouterError,
+    RouterResponse,
+)
+from .router import LLMRouter
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __author__ = "Mohamed Shaban"
-__all__ = ["LLMRouter", "ProviderConfig", "RouterResponse"]
+__all__ = [
+    "AllProvidersFailedError",
+    "CircuitBreaker",
+    "CircuitState",
+    "LLMRouter",
+    "ProviderAttempt",
+    "ProviderCallError",
+    "ProviderConfig",
+    "ProviderType",
+    "RouterError",
+    "RouterResponse",
+]
