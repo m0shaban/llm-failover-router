@@ -100,6 +100,29 @@ Measured end-to-end speedup during primary outage: **11.1x faster** (real-world 
 
 ---
 
+## MCP Server (Claude Desktop / Cursor / Antigravity)
+
+`llm-failover-router` ships a zero-dependency **Model Context Protocol (MCP)** stdio server exposing `llm_generate`, `llm_chat`, and `router_health`:
+
+```json
+{
+  "mcpServers": {
+    "llm-failover-router": {
+      "command": "llm-failover-router-mcp",
+      "env": {
+        "DEEPSEEK_API_KEY": "...",
+        "OPENAI_API_KEY": "...",
+        "LLM_ROUTER_ENABLE_OLLAMA": "1"
+      }
+    }
+  }
+}
+```
+
+Or invoke directly: `python -m llm_failover_router.mcp_server`.
+
+---
+
 ## Development & Verification
 
 ```bash
@@ -118,4 +141,4 @@ mypy src
 
 Distributed under the **MIT License**. See [LICENSE](LICENSE).
 
-- **Author:** [Mohamed Shaban](https://github.com/m0shaban) — Applied AI & Solutions Engineer ([nisronix.com](https://nisronix.com))
+- **Author:** [Mohamed Shaban](https://github.com/m0shaban) — Forward Deployed Engineer (FDE) / AI Solutions Engineer · [Nisronix](https://nisronix.com) (`m.shaban@nisronix.com` · `info@nisronix.com`)

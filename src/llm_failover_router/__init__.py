@@ -12,7 +12,7 @@ from .models import (
 )
 from .router import LLMRouter
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 __author__ = "Mohamed Shaban"
 __all__ = [
     "AllProvidersFailedError",
