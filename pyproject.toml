@@ -58,7 +58,7 @@ Homepage = "https://github.com/m0shaban/llm-failover-router"
 Documentation = "https://github.com/m0shaban/llm-failover-router#readme"
 Repository = "https://github.com/m0shaban/llm-failover-router"
 Issues = "https://github.com/m0shaban/llm-failover-router/issues"
-"Author Portfolio" = "https://msalatmani.org"
+Website = "https://nisronix.com"
 
 [tool.setuptools.packages.find]
 where = ["src"]
