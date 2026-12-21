@@ -8,6 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json&style=flat-square)](https://github.com/astral-sh/ruff)
 [![Typed](https://img.shields.io/badge/typing-mypy%20strict-blue.svg?style=flat-square)](https://mypy-lang.org/)
+[![m0shaban/llm-failover-router MCP server](https://glama.ai/mcp/servers/m0shaban/llm-failover-router/badges/score.svg)](https://glama.ai/mcp/servers/m0shaban/llm-failover-router)
 
 **Resilient Multi-Provider LLM Failover Router with Built-In Circuit Breaker & Smart HTTP Retries.**
 
